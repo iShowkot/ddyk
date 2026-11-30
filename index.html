@@ -2,6 +2,7 @@
 <title>DDYK</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23F3EEE4%27/%3E%3Ctext x=%2732%27 y=%2747%27 font-family=%27Arial Black,Arial,sans-serif%27 font-weight=%27900%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%232B2620%27%3ED%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="script" href="three.min.js">
 <!-- Google Analytics (GA4, standalone DDYK property): gtag.js load deferred until after critical paint -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-ZBM26BR8J8');
@@ -4622,7 +4623,9 @@ function updateCursor(){
   if(P.drag&&P.view.obj.drag!=="hold"){stage.style.cursor="grabbing";return}
   stage.style.cursor=P.view.obj.drag==="hold"?"pointer":leafOn()?"none":"";
 }
+function fitStage(){if(!stage.classList.contains("ui")||!matchMedia("(max-width:760px)").matches)return;stage.style.minHeight="";if(uil.scrollHeight>uil.clientHeight+1)stage.style.minHeight=(stage.offsetHeight+uil.scrollHeight-uil.clientHeight+2)+"px";stageInvalidate()}
 function unmountUI(){
+  if(P.ro){P.ro.disconnect();P.ro=null}stage.style.minHeight="";
   const box=uil.querySelector(".ui-box");
   if(!box)return;
   if(typeof box.cleanup==="function"){try{box.cleanup()}catch(e){}box.cleanup=null}
@@ -4645,7 +4648,7 @@ function setMode(m){
   if(m==="ui"){
     unmountUI();
     const d=uiDemo(P.cur);uil.classList.toggle("low",!!d.low);stage.classList.toggle("low",!!d.low);uil.innerHTML=`<div class="ui-box">${d.html}</div>`;uil.classList.remove("out");uil.hidden=false;
-    d.init(uil.querySelector(".ui-box"));P.anchor=uil.querySelector("[data-anchor]");P.typed=false;P.target=null;P.leaf=false;P.touchLeaf=false;P.drag=null;
+    d.init(uil.querySelector(".ui-box"));if(window.ResizeObserver){P.ro=new ResizeObserver(fitStage);P.ro.observe(uil.querySelector(".ui-box"))}fitStage();P.anchor=uil.querySelector("[data-anchor]");P.typed=false;P.target=null;P.leaf=false;P.touchLeaf=false;P.drag=null;
     bloop(600,360,.14,.1);
   }else{
     unmountUI();
